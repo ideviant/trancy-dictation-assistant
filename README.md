@@ -4,7 +4,7 @@ A userscript that takes the spelling busywork out of [Trancy](https://trancy.org
 
 > Unofficial. Not affiliated with or endorsed by Trancy.
 
-![Demo](./demo.png)
+![Demo](./demo.svg)
 
 ## Why
 
