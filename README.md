@@ -21,7 +21,7 @@ Trancy's dictation mode makes you type out every word you hear. If you already r
 
 ## Requirements
 
-- A userscript manager: **Tampermonkey** (recommended) or Violentmonkey, on Chrome, Edge, Firefox, or Safari.
+- A userscript manager: [**Tampermonkey**](https://www.tampermonkey.net/) (recommended) or [Violentmonkey](https://violentmonkey.github.io/), on Chrome, Edge, Firefox, or Safari.
 - A Trancy account. The script runs only on the dictation page: `https://learn.trancy.org/practice/*`.
 
 ## Install

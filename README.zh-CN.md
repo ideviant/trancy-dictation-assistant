@@ -21,7 +21,7 @@ Trancy 听写要求把听到的每个词都打出来。有些词你明明听懂�
 
 ## 需要
 
-- 油猴类扩展:**Tampermonkey**(推荐)或 Violentmonkey,支持 Chrome / Edge / Firefox / Safari。
+- 油猴类扩展:[**Tampermonkey**](https://www.tampermonkey.net/)(推荐)或 [Violentmonkey](https://violentmonkey.github.io/),支持 Chrome / Edge / Firefox / Safari。
 - 一个 Trancy 账号。脚本只在听写页运行:`https://learn.trancy.org/practice/*`。
 
 ## 安装
