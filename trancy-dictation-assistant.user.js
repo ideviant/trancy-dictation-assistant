@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trancy Dictation Assistant
 // @namespace    trancy-dictation-assistant
-// @version      2.8
+// @version      2.9
 // @description  Reject wrong letters for the first N letters (N = hint threshold); gray hint after N; Space/Tab auto-completes the word and advances. Settings live in the Tampermonkey menu. Activates on the dictation practice page (no refresh needed).
 // @author       your-name
 // @license      MIT
@@ -164,7 +164,8 @@
     const firstMasked = lettersOf(w).find(l => l.classList.contains('masked'));
     if (!firstMasked) return;
     // At this moment the slot still holds the correct answer; compare against the key.
-    if (e.key.toLowerCase() !== (firstMasked.textContent || '').toLowerCase()) {
+    const expected = firstMasked.textContent || '';
+    if (e.key.toLowerCase() !== expected.toLowerCase()) {
       const el = firstMasked;
       // Let Trancy accept the keystroke, then color that letter red.
       setTimeout(() => {
@@ -175,10 +176,13 @@
         }
       }, 10);
     } else {
-      // Correct key: clear any leftover red on this slot (e.g., after backspacing a mistake).
+      // Correct (case-insensitive): clear any leftover red, and force the answer's letter case.
       firstMasked.style.removeProperty('color');
       firstMasked.style.removeProperty('-webkit-text-fill-color');
       delete firstMasked.dataset.tdaWrong;
+      const c = expected.charAt(0);
+      if (c && c !== c.toLowerCase()) firstMasked.style.setProperty('text-transform', 'uppercase', 'important');
+      else if (c && c !== c.toUpperCase()) firstMasked.style.setProperty('text-transform', 'lowercase', 'important');
     }
   }, true);
 
