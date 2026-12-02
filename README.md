@@ -28,7 +28,7 @@ Trancy's dictation mode makes you type out every word you hear. If you already r
 ## Install
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/).
-2. Install the script: open [`trancy-dictation-assistant.user.js`](./trancy-dictation-assistant.user.js) and your userscript manager will offer to install it. Installing from this file (rather than copy‑pasting) also enables automatic updates.
+2. Install the script: open [`trancy-dictation-assistant.user.js`](https://raw.githubusercontent.com/ideviant/trancy-dictation-assistant/main/trancy-dictation-assistant.user.js) and your userscript manager will offer to install it. Installing from this file (rather than copy‑pasting) also enables automatic updates.
 3. Open a Trancy dictation page and start practicing.
 
 ## How to use
