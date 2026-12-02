@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trancy Dictation Assistant
 // @namespace    trancy-dictation-assistant
-// @version      2.5
+// @version      2.6
 // @description  Reject wrong letters for the first N letters (N = hint threshold); gray hint after N; Space/Tab auto-completes the word and advances. Settings live in the Tampermonkey menu. Activates on the dictation practice page (no refresh needed).
 // @author       your-name
 // @license      MIT
@@ -27,6 +27,7 @@
   // Wrong-letter rejection only guards the first `hintAfter` letters (same as the hint threshold).
   const CHAR_DELAY = 15;
   const GHOST_COLOR = '#9aa0a6';
+  const WRONG_COLOR = '#e06666';
 
   const hasGM = typeof GM_getValue === 'function';
   function loadSettings() {
@@ -141,21 +142,26 @@
     if (peeking) { peeking = false; render(); }
   }, true);
 
-  // ---- Reject wrong letters (only the first `hintAfter` letters) ----
+  // ---- Show a wrongly typed letter in red (don't block it) ----
   document.addEventListener('keydown', e => {
     if (!settings.enabled || busy) return;
     if (e.key.length !== 1 || e.ctrlKey || e.altKey || e.metaKey) return;
     if (e.key === ' ') return;
     const w = activeWord();
     if (!w) return;
-    const letters = lettersOf(w);
-    const firstMasked = letters.find(l => l.classList.contains('masked'));
+    const firstMasked = lettersOf(w).find(l => l.classList.contains('masked'));
     if (!firstMasked) return;
-    if (letters.indexOf(firstMasked) >= settings.hintAfter) return;
+    // At this moment the slot still holds the correct answer; compare against the key.
     if (e.key.toLowerCase() !== (firstMasked.textContent || '').toLowerCase()) {
-      e.preventDefault();
-      e.stopPropagation();
-      flashError(w);
+      const el = firstMasked;
+      // Let Trancy accept the keystroke, then color that letter red.
+      setTimeout(() => {
+        if (el.classList.contains('typed')) {
+          el.style.setProperty('color', WRONG_COLOR, 'important');
+          el.style.setProperty('-webkit-text-fill-color', WRONG_COLOR, 'important');
+          el.dataset.tdaWrong = '1';
+        }
+      }, 10);
     }
   }, true);
 
