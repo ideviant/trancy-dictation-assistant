@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trancy Dictation Assistant
 // @namespace    trancy-dictation-assistant
-// @version      2.2
+// @version      2.3
 // @description  Reject wrong letters for the first N letters (N = hint threshold); gray hint after N; Space/Tab auto-completes the word and advances. Settings live in the Tampermonkey menu. Activates on the dictation practice page (no refresh needed).
 // @author       your-name
 // @license      MIT
@@ -21,7 +21,6 @@
     enabled: true,
     triggerKey: 'Space', // 'Space' or 'Tab' — completes the current word and advances
     hintAfter: 2,        // show gray hint after this many typed letters
-    guardScope: 'word',  // 'word' = reject wrong letters anywhere; 'hint' = only the first hintAfter letters
   };
   // Wrong-letter rejection only guards the first `hintAfter` letters (same as the hint threshold).
   const CHAR_DELAY = 15;
@@ -94,7 +93,7 @@
 
   function flashError(w) {
     const t = w.querySelector('.dict-word-text') || w;
-    t.style.setProperty('outline', '2px solid #e55', 'important');
+    t.style.setProperty('outline', '2px solid #f0a5a5', 'important');
     t.style.setProperty('border-radius', '3px', 'important');
     setTimeout(() => {
       t.style.removeProperty('outline');
@@ -128,7 +127,7 @@
     });
   }
 
-  // ---- Reject wrong letters so the word can't be mistyped (scope: whole word or first N) ----
+  // ---- Reject wrong letters (only the first `hintAfter` letters) ----
   document.addEventListener('keydown', e => {
     if (!settings.enabled || busy) return;
     if (e.key.length !== 1 || e.ctrlKey || e.altKey || e.metaKey) return;
@@ -138,8 +137,7 @@
     const letters = lettersOf(w);
     const firstMasked = letters.find(l => l.classList.contains('masked'));
     if (!firstMasked) return;
-    const guardCount = settings.guardScope === 'word' ? Infinity : settings.hintAfter;
-    if (letters.indexOf(firstMasked) >= guardCount) return;
+    if (letters.indexOf(firstMasked) >= settings.hintAfter) return;
     if (e.key.toLowerCase() !== (firstMasked.textContent || '').toLowerCase()) {
       e.preventDefault();
       e.stopPropagation();
@@ -192,9 +190,6 @@
     }));
     menuIds.push(GM_registerMenuCommand(`Complete with: ${settings.triggerKey}  (switch)`, () => {
       settings.triggerKey = settings.triggerKey === 'Space' ? 'Tab' : 'Space'; saveSettings(); buildMenu();
-    }));
-    menuIds.push(GM_registerMenuCommand(`Guard wrong letters: ${settings.guardScope === 'word' ? 'Whole word' : 'First ' + settings.hintAfter}  (switch)`, () => {
-      settings.guardScope = settings.guardScope === 'word' ? 'hint' : 'word'; saveSettings(); buildMenu();
     }));
     menuIds.push(GM_registerMenuCommand(`Hint after letters: ${settings.hintAfter}  (change)`, () => {
       const v = prompt('Show gray hint after how many typed letters?', String(settings.hintAfter));

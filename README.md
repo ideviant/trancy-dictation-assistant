@@ -16,7 +16,7 @@ Trancy's dictation mode makes you type out every word you hear. If you already r
 
 - **Gray hint** — after you type the first *N* letters of a word correctly, the remaining letters appear in gray so you can read them.
 - **One-key complete** — press **Space** (or **Tab**) to instantly fill in the rest of the current word and jump to the next one.
-- **Wrong-letter guard** — a wrong key is rejected (the word flashes red) so a word can never be mistyped. By default this guards the whole word; you can switch it to guard only the first *N* letters.
+- **Wrong-letter guard** — for those first *N* letters, a wrong key is rejected (the word flashes red) so you can't drift onto the wrong word. After that it stops guarding.
 - **Settings in the userscript menu** — toggle on/off, pick the complete key, and change *N*, all from the Tampermonkey menu. Your choices are saved.
 
 ## Requirements
@@ -44,12 +44,11 @@ Open your userscript manager's menu (click the Tampermonkey icon → **Trancy Di
 |---|---|
 | **Enabled: ON / OFF** | Turn the whole assistant on or off. |
 | **Complete with: Space / Tab** | Choose which key completes the word and advances. |
-| **Hint after letters: N** | How many letters you type before the gray hint appears. |
-| **Guard wrong letters: Whole word / First N** | Reject wrong keys across the whole word (so it's always correct), or only for the first *N* letters. |
+| **Hint after letters: N** | How many letters you type before the gray hint appears. This same *N* is how many leading letters are guarded against wrong input. |
 
 ## How it works
 
-Trancy keeps the correct answer in the page's DOM (each letter is a hidden `<span>`), and typing is captured through a hidden `<input>`. The script reads the answer for the active word and, on your complete key, feeds the remaining characters into that input so Trancy accepts them as normal typing. The wrong-letter guard simply blocks a keystroke when it doesn't match the next expected letter — this is how correctness is guaranteed, since a letter that was already entered wrong can't be corrected afterward (Trancy ignores programmatic backspace, and a wrong letter is indistinguishable from a right one in the DOM).
+Trancy keeps the correct answer in the page's DOM (each letter is a hidden `<span>`), and typing is captured through a hidden `<input>`. The script reads the answer for the active word and, on your complete key, feeds the remaining characters into that input so Trancy accepts them as normal typing. The wrong-letter guard simply blocks a keystroke when it doesn't match the next expected letter.
 
 ## Notes & limitations
 
