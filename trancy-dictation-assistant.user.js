@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trancy Dictation Assistant
 // @namespace    trancy-dictation-assistant
-// @version      2.4
+// @version      2.5
 // @description  Reject wrong letters for the first N letters (N = hint threshold); gray hint after N; Space/Tab auto-completes the word and advances. Settings live in the Tampermonkey menu. Activates on the dictation practice page (no refresh needed).
 // @author       your-name
 // @license      MIT
@@ -21,6 +21,8 @@
     enabled: true,
     triggerKey: 'Space', // 'Space' or 'Tab' — completes the current word and advances
     hintAfter: 2,        // show gray hint after this many typed letters
+    peekEnabled: true,   // hold peekKey to reveal the whole current word in gray
+    peekKey: '`',        // key to hold for peeking
   };
   // Wrong-letter rejection only guards the first `hintAfter` letters (same as the hint threshold).
   const CHAR_DELAY = 15;
@@ -49,6 +51,7 @@
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   let busy = false;
+  let peeking = false;
   const activeWord = () => document.querySelector('.dict-words .word.active');
   const lettersOf = w => [...w.querySelectorAll('.dict-word-text .letter')];
 
@@ -115,7 +118,7 @@
     if (!w) return;
     const letters = lettersOf(w);
     const typedCount = letters.filter(l => l.classList.contains('typed')).length;
-    if (typedCount < settings.hintAfter) return;
+    if (!peeking && typedCount < settings.hintAfter) return;
     letters.forEach(l => {
       if (l.classList.contains('masked')) {
         l.style.setProperty('color', GHOST_COLOR, 'important');
@@ -124,6 +127,19 @@
       }
     });
   }
+
+  // ---- Peek: hold peekKey to reveal the whole current word in gray ----
+  document.addEventListener('keydown', e => {
+    if (!settings.enabled || !settings.peekEnabled) return;
+    if (e.key !== settings.peekKey || e.ctrlKey || e.altKey || e.metaKey) return;
+    e.preventDefault();
+    e.stopImmediatePropagation(); // don't let the guard treat this key as a wrong letter
+    if (!peeking) { peeking = true; render(); }
+  }, true);
+  document.addEventListener('keyup', e => {
+    if (e.key !== settings.peekKey) return;
+    if (peeking) { peeking = false; render(); }
+  }, true);
 
   // ---- Reject wrong letters (only the first `hintAfter` letters) ----
   document.addEventListener('keydown', e => {
@@ -194,6 +210,15 @@
       if (v === null) return;
       const n = Math.min(20, Math.max(1, parseInt(v, 10)));
       if (!isNaN(n)) { settings.hintAfter = n; saveSettings(); buildMenu(); render(); }
+    }));
+    menuIds.push(GM_registerMenuCommand(`Peek word (hold "${settings.peekKey}"): ${settings.peekEnabled ? 'ON' : 'OFF'}  (toggle)`, () => {
+      settings.peekEnabled = !settings.peekEnabled; saveSettings(); buildMenu();
+    }));
+    menuIds.push(GM_registerMenuCommand(`Peek key: ${settings.peekKey}  (change)`, () => {
+      const v = prompt('Hold which key to peek? Enter a single character (e.g. ` ).', settings.peekKey);
+      if (v === null) return;
+      const k = v.trim().charAt(0);
+      if (k) { settings.peekKey = k; saveSettings(); buildMenu(); }
     }));
   }
   function updateMenu() {
