@@ -1,10 +1,14 @@
 // ==UserScript==
 // @name         Trancy Dictation Assistant
 // @namespace    trancy-dictation-assistant
-// @version      2.6
+// @version      2.7
 // @description  Reject wrong letters for the first N letters (N = hint threshold); gray hint after N; Space/Tab auto-completes the word and advances. Settings live in the Tampermonkey menu. Activates on the dictation practice page (no refresh needed).
 // @author       your-name
 // @license      MIT
+// @homepageURL  https://github.com/ideviant/trancy-dictation-assistant
+// @supportURL   https://github.com/ideviant/trancy-dictation-assistant/issues
+// @downloadURL  https://raw.githubusercontent.com/ideviant/trancy-dictation-assistant/main/trancy-dictation-assistant.user.js
+// @updateURL    https://raw.githubusercontent.com/ideviant/trancy-dictation-assistant/main/trancy-dictation-assistant.user.js
 // @match        *://learn.trancy.org/*
 // @run-at       document-idle
 // @grant        GM_registerMenuCommand
