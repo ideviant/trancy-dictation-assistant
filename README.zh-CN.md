@@ -28,7 +28,7 @@ Trancy 听写要求把听到的每个词都打出来。有些词你明明听懂�
 ## 安装
 
 1. 安装 [Tampermonkey](https://www.tampermonkey.net/)。
-2. 安装脚本:打开 [`trancy-dictation-assistant.user.js`](./trancy-dictation-assistant.user.js),扩展会提示安装。用"从文件安装"(而不是复制粘贴)还能启用自动更新。
+2. 安装脚本:打开 [`trancy-dictation-assistant.user.js`](https://raw.githubusercontent.com/ideviant/trancy-dictation-assistant/main/trancy-dictation-assistant.user.js),扩展会提示安装。用"从文件安装"(而不是复制粘贴)还能启用自动更新。
 3. 打开 Trancy 听写页开始练习。
 
 ## 怎么用
