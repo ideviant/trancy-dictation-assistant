@@ -1,11 +1,11 @@
 // ==UserScript==
 // @name         Trancy Dictation Assistant
 // @namespace    trancy-dictation-assistant
-// @version      2.0
-// @description  Reject wrong letters for the first N letters (N = hint threshold); gray hint after N; Space/Tab auto-completes the word and advances. Settings live in the Tampermonkey menu. Runs only on the dictation practice page.
+// @version      2.1
+// @description  Reject wrong letters for the first N letters (N = hint threshold); gray hint after N; Space/Tab auto-completes the word and advances. Settings live in the Tampermonkey menu. Activates on the dictation practice page (no refresh needed).
 // @author       your-name
 // @license      MIT
-// @match        *://learn.trancy.org/practice*
+// @match        *://learn.trancy.org/*
 // @run-at       document-idle
 // @grant        GM_registerMenuCommand
 // @grant        GM_unregisterMenuCommand
@@ -173,45 +173,53 @@
     completeAndAdvance();
   }, true);
 
-  // ---- Settings in the Tampermonkey menu ----
+  // ---- Settings in the Tampermonkey menu (registered only on practice pages) ----
   let menuIds = [];
-  function reg(label, fn) {
-    if (typeof GM_registerMenuCommand !== 'function') return;
-    menuIds.push(GM_registerMenuCommand(label, fn));
-  }
-  function rebuildMenu() {
+  let menuOn = false;
+  function clearMenu() {
     if (typeof GM_unregisterMenuCommand === 'function') {
       menuIds.forEach(id => { try { GM_unregisterMenuCommand(id); } catch (e) {} });
     }
     menuIds = [];
-    reg(`Enabled: ${settings.enabled ? 'ON' : 'OFF'}  (toggle)`, () => {
-      settings.enabled = !settings.enabled; saveSettings(); rebuildMenu(); render();
-    });
-    reg(`Complete with: ${settings.triggerKey}  (switch)`, () => {
-      settings.triggerKey = settings.triggerKey === 'Space' ? 'Tab' : 'Space';
-      saveSettings(); rebuildMenu();
-    });
-    reg(`Hint after letters: ${settings.hintAfter}  (change)`, () => {
+  }
+  function buildMenu() {
+    clearMenu();
+    if (typeof GM_registerMenuCommand !== 'function') return;
+    menuIds.push(GM_registerMenuCommand(`Enabled: ${settings.enabled ? 'ON' : 'OFF'}  (toggle)`, () => {
+      settings.enabled = !settings.enabled; saveSettings(); buildMenu(); render();
+    }));
+    menuIds.push(GM_registerMenuCommand(`Complete with: ${settings.triggerKey}  (switch)`, () => {
+      settings.triggerKey = settings.triggerKey === 'Space' ? 'Tab' : 'Space'; saveSettings(); buildMenu();
+    }));
+    menuIds.push(GM_registerMenuCommand(`Hint after letters: ${settings.hintAfter}  (change)`, () => {
       const v = prompt('Show gray hint after how many typed letters?', String(settings.hintAfter));
       if (v === null) return;
       const n = Math.min(20, Math.max(1, parseInt(v, 10)));
-      if (!isNaN(n)) { settings.hintAfter = n; saveSettings(); rebuildMenu(); render(); }
-    });
+      if (!isNaN(n)) { settings.hintAfter = n; saveSettings(); buildMenu(); render(); }
+    }));
   }
-  rebuildMenu();
+  function updateMenu() {
+    const should = location.pathname.indexOf('/practice') === 0;
+    if (should && !menuOn) { buildMenu(); menuOn = true; }
+    else if (!should && menuOn) { clearMenu(); menuOn = false; }
+  }
 
-  // ---- Observe the dictation area ----
+  // ---- Stay attached to the dictation area; survives SPA navigation, no refresh needed ----
   const observer = new MutationObserver(render);
-  const wait = setInterval(() => {
+  let observedRoot = null;
+  setInterval(() => {
     const el = document.querySelector('.dict-words');
-    if (el) {
-      clearInterval(wait);
-      const root = el.closest('.dictation-typing') || document.body;
-      observer.observe(root, {
-        subtree: true, childList: true,
-        attributes: true, attributeFilter: ['class'],
-      });
+    const root = el ? (el.closest('.dictation-typing') || document.body) : null;
+    if (root && root !== observedRoot) {
+      observer.disconnect();
+      observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+      observedRoot = root;
       render();
+    } else if (!root && observedRoot) {
+      observer.disconnect();
+      observedRoot = null;
     }
-  }, 500);
+    updateMenu();
+  }, 800);
+  updateMenu();
 })();

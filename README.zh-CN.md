@@ -30,8 +30,6 @@ Trancy 听写要求把听到的每个词都打出来。有些词你明明听懂�
 2. 安装脚本:打开 [`trancy-dictation-assistant.user.js`](./trancy-dictation-assistant.user.js),扩展会提示安装;或新建脚本把文件内容粘进去。
 3. 打开 Trancy 听写页开始练习。
 
-> 如果你是从站内其他页面跳进练习页、脚本没生效,刷新一下即可(该站是单页应用)。
-
 ## 怎么用
 
 1. 听这一句。

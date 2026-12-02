@@ -30,8 +30,6 @@ Trancy's dictation mode makes you type out every word you hear. If you already r
 2. Install the script: open [`trancy-dictation-assistant.user.js`](./trancy-dictation-assistant.user.js) and your userscript manager will offer to install it. (Or create a new script and paste the file's contents.)
 3. Open a Trancy dictation page and start practicing.
 
-> If you navigate into a practice page from elsewhere on the site and the script doesn't kick in, just refresh the page (the site is a single-page app).
-
 ## How to use
 
 1. Listen to the line.
