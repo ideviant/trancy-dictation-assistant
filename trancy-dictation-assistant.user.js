@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trancy Dictation Assistant
 // @namespace    trancy-dictation-assistant
-// @version      3.1
+// @version      3.2
 // @description  Reject wrong letters for the first N letters (N = hint threshold); gray hint after N; Space/Tab auto-completes the word and advances. Settings live in the Tampermonkey menu. Activates on the dictation practice page (no refresh needed).
 // @author       your-name
 // @license      MIT
@@ -27,6 +27,7 @@
     hintAfter: 2,        // show gray hint after this many typed letters
     peekEnabled: true,   // hold peekKey to reveal the whole current word in gray
     peekKey: '`',        // key to hold for peeking
+    timerVisible: true,  // show the practice timer badge
   };
   // Wrong-letter rejection only guards the first `hintAfter` letters (same as the hint threshold).
   const CHAR_DELAY = 15;
@@ -221,6 +222,49 @@
     completeAndAdvance();
   }, true);
 
+  // ---- Practice timer: active minutes today; pauses after 1 min idle or when the tab is hidden ----
+  const IDLE_MS = 60000;
+  let lastActivity = Date.now();
+  let timerDay = new Date().toDateString();
+  let practiceSec = 0;
+  try {
+    const t = hasGM ? GM_getValue('timer', null) : JSON.parse(localStorage.getItem('tda-timer') || 'null');
+    if (t && t.date === timerDay) practiceSec = t.sec || 0;
+  } catch (e) {}
+  function saveTimer() {
+    const v = { date: timerDay, sec: practiceSec };
+    try { if (hasGM) GM_setValue('timer', v); else localStorage.setItem('tda-timer', JSON.stringify(v)); } catch (e) {}
+  }
+  document.addEventListener('keydown', () => { lastActivity = Date.now(); }, true);
+
+  const timerBadge = document.createElement('div');
+  timerBadge.style.cssText =
+    'position:fixed;top:70px;left:18px;z-index:99999;padding:3px 10px;' +
+    'font:12px/1.5 -apple-system,system-ui,sans-serif;border-radius:12px;' +
+    'color:#5b6b7a;background:rgba(120,130,140,0.12);pointer-events:none;';
+  document.documentElement.appendChild(timerBadge);
+  function updateTimerBadge() {
+    const onPractice = location.pathname.indexOf('/practice') === 0;
+    if (!onPractice || !settings.timerVisible) { timerBadge.style.display = 'none'; return; }
+    timerBadge.style.display = 'block';
+    const idle = Date.now() - lastActivity > IDLE_MS;
+    timerBadge.textContent = '\u23F1 ' + Math.floor(practiceSec / 60) + ' min today' + (idle ? ' · paused' : '');
+  }
+  let saveTick = 0;
+  setInterval(() => {
+    const d = new Date().toDateString();
+    if (d !== timerDay) { timerDay = d; practiceSec = 0; }
+    const idle = Date.now() - lastActivity > IDLE_MS;
+    const onPractice = location.pathname.indexOf('/practice') === 0;
+    if (!idle && !document.hidden && onPractice) {
+      practiceSec++;
+      if (++saveTick % 15 === 0) saveTimer();
+    }
+    updateTimerBadge();
+  }, 1000);
+  window.addEventListener('beforeunload', saveTimer);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveTimer(); });
+
   // ---- Settings in the Tampermonkey menu (registered only on practice pages) ----
   let menuIds = [];
   let menuOn = false;
@@ -253,6 +297,12 @@
       if (v === null) return;
       const k = v.trim().charAt(0);
       if (k) { settings.peekKey = k; saveSettings(); buildMenu(); }
+    }));
+    menuIds.push(GM_registerMenuCommand(`Timer: ${settings.timerVisible ? 'shown' : 'hidden'}  (toggle)`, () => {
+      settings.timerVisible = !settings.timerVisible; saveSettings(); buildMenu(); updateTimerBadge();
+    }));
+    menuIds.push(GM_registerMenuCommand(`Reset today's timer`, () => {
+      practiceSec = 0; saveTimer(); updateTimerBadge();
     }));
   }
   function updateMenu() {
