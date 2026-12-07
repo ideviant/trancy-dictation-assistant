@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trancy Dictation Assistant
 // @namespace    trancy-dictation-assistant
-// @version      3.4.1
+// @version      3.4.2
 // @description  Reject wrong letters for the first N letters (N = hint threshold); gray hint after N; Space/Tab auto-completes the word and advances. Settings live in the Tampermonkey menu. Activates on the dictation practice page (no refresh needed).
 // @author       your-name
 // @license      MIT
@@ -242,9 +242,12 @@
   // Hover tooltip for the timer button
   const timerTip = document.createElement('div');
   timerTip.style.cssText =
-    'position:fixed;z-index:1000000;display:none;padding:7px 14px;border-radius:16px;' +
-    'background:#ffffff;color:#1f2328;font:15px/1.4 -apple-system,system-ui,sans-serif;' +
-    'pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.14);';
+    'position:fixed;z-index:1000000;display:none;pointer-events:none;white-space:nowrap;' +
+    'background:rgba(255,255,255,0.7);color:rgba(17,16,21,0.96);' +
+    'border:1px solid rgba(0,0,0,0.1);border-radius:8px;padding:5px 10px;' +
+    'font:400 12px/1.4 system-ui,-apple-system,BlinkMacSystemFont,sans-serif;' +
+    'box-shadow:0 4px 12px rgba(0,0,0,0.15);' +
+    '-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);';
   document.documentElement.appendChild(timerTip);
   // Vertically center the clock icon like the other control buttons.
   const tdaStyle = document.createElement('style');
