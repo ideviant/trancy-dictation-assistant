@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trancy Dictation Assistant
 // @namespace    trancy-dictation-assistant
-// @version      3.4.2
+// @version      3.4.3
 // @description  Reject wrong letters for the first N letters (N = hint threshold); gray hint after N; Space/Tab auto-completes the word and advances. Settings live in the Tampermonkey menu. Activates on the dictation practice page (no refresh needed).
 // @author       your-name
 // @license      MIT
@@ -241,13 +241,8 @@
 
   // Hover tooltip for the timer button
   const timerTip = document.createElement('div');
-  timerTip.style.cssText =
-    'position:fixed;z-index:1000000;display:none;pointer-events:none;white-space:nowrap;' +
-    'background:rgba(255,255,255,0.7);color:rgba(17,16,21,0.96);' +
-    'border:1px solid rgba(0,0,0,0.1);border-radius:8px;padding:5px 10px;' +
-    'font:400 12px/1.4 system-ui,-apple-system,BlinkMacSystemFont,sans-serif;' +
-    'box-shadow:0 4px 12px rgba(0,0,0,0.15);' +
-    '-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);';
+  timerTip.className = 'trancy-tooltip trancy-tooltip-default'; // reuse Trancy's own tooltip styling
+  timerTip.style.cssText = 'position:fixed;z-index:1000000;pointer-events:none;white-space:nowrap;display:none;';
   document.documentElement.appendChild(timerTip);
   // Vertically center the clock icon like the other control buttons.
   const tdaStyle = document.createElement('style');
@@ -264,8 +259,16 @@
     timerTip.style.left = (r.left + r.width / 2 - timerTip.offsetWidth / 2) + 'px';
     timerTip.style.top = (r.top - timerTip.offsetHeight - 8) + 'px';
   }
-  function showTip(e) { tipAnchor = e.currentTarget; timerTip.textContent = timerText(); timerTip.style.display = 'block'; placeTip(); }
-  function hideTip() { tipAnchor = null; timerTip.style.display = 'none'; }
+  function showTip(e) {
+    tipAnchor = e.currentTarget;
+    timerTip.textContent = timerText();
+    timerTip.style.setProperty('display', 'block', 'important');
+    timerTip.style.setProperty('opacity', '1', 'important');
+    timerTip.style.setProperty('visibility', 'visible', 'important');
+    timerTip.style.setProperty('transform', 'none', 'important');
+    placeTip();
+  }
+  function hideTip() { tipAnchor = null; timerTip.style.setProperty('display', 'none', 'important'); }
 
   // Replace Trancy's volume button with a timer button that matches its control-bar style.
   function ensureTimerUI() {
