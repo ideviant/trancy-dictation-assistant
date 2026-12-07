@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trancy Dictation Assistant
 // @namespace    trancy-dictation-assistant
-// @version      3.3
+// @version      3.4
 // @description  Reject wrong letters for the first N letters (N = hint threshold); gray hint after N; Space/Tab auto-completes the word and advances. Settings live in the Tampermonkey menu. Activates on the dictation practice page (no refresh needed).
 // @author       your-name
 // @license      MIT
@@ -239,18 +239,52 @@
   }
   document.addEventListener('keydown', () => { lastActivity = Date.now(); }, true);
 
-  const timerBadge = document.createElement('div');
-  timerBadge.style.cssText =
-    'position:fixed;top:70px;left:18px;z-index:99999;padding:3px 10px;' +
-    'font:12px/1.5 -apple-system,system-ui,sans-serif;border-radius:12px;' +
-    'color:#5b6b7a;background:rgba(120,130,140,0.12);pointer-events:none;';
-  document.documentElement.appendChild(timerBadge);
-  function updateTimerBadge() {
-    if (!inDictation() || !settings.timerVisible) { timerBadge.style.display = 'none'; return; }
-    timerBadge.style.display = 'block';
+  // Hover tooltip for the timer button
+  const timerTip = document.createElement('div');
+  timerTip.style.cssText =
+    'position:fixed;z-index:1000000;display:none;padding:4px 9px;border-radius:6px;' +
+    'background:#1f2328;color:#fff;font:12px/1.4 -apple-system,system-ui,sans-serif;' +
+    'pointer-events:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25);';
+  document.documentElement.appendChild(timerTip);
+  let tipAnchor = null;
+  function timerText() {
     const idle = Date.now() - lastActivity > IDLE_MS;
-    timerBadge.textContent = '\u23F1 ' + Math.floor(practiceSec / 60) + ' min today' + (idle ? ' · paused' : '');
+    return '\u23F1 ' + Math.floor(practiceSec / 60) + ' min today' + (idle ? ' · paused' : '');
   }
+  function placeTip() {
+    if (!tipAnchor) return;
+    const r = tipAnchor.getBoundingClientRect();
+    timerTip.style.left = (r.left + r.width / 2 - timerTip.offsetWidth / 2) + 'px';
+    timerTip.style.top = (r.top - timerTip.offsetHeight - 8) + 'px';
+  }
+  function showTip(e) { tipAnchor = e.currentTarget; timerTip.textContent = timerText(); timerTip.style.display = 'block'; placeTip(); }
+  function hideTip() { tipAnchor = null; timerTip.style.display = 'none'; }
+
+  // Replace Trancy's volume button with a timer button that matches its control-bar style.
+  function ensureTimerUI() {
+    const grp = document.querySelector('.ctrl-right-btn-group');
+    if (!grp) return;
+    const vol = grp.querySelector('.volume-control');
+    let btn = grp.querySelector('.tda-timer-btn');
+    if (inDictation() && settings.timerVisible) {
+      if (vol) vol.style.display = 'none';
+      if (!btn) {
+        btn = document.createElement('button');
+        btn.className = 'ctrl-right-btn tda-timer-btn';
+        btn.setAttribute('aria-label', 'practice time');
+        btn.innerHTML = '<i class="ri-time-line"></i>';
+        btn.addEventListener('mouseenter', showTip);
+        btn.addEventListener('mouseleave', hideTip);
+        if (vol && vol.parentElement === grp) grp.insertBefore(btn, vol);
+        else grp.appendChild(btn);
+      }
+    } else {
+      if (btn) btn.remove();
+      if (vol) vol.style.display = '';
+      if (tipAnchor) hideTip();
+    }
+  }
+
   let saveTick = 0;
   setInterval(() => {
     const d = new Date().toDateString();
@@ -260,7 +294,8 @@
       practiceSec++;
       if (++saveTick % 15 === 0) saveTimer();
     }
-    updateTimerBadge();
+    ensureTimerUI();
+    if (tipAnchor) { timerTip.textContent = timerText(); placeTip(); }
   }, 1000);
   window.addEventListener('beforeunload', saveTimer);
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveTimer(); });
@@ -299,10 +334,10 @@
       if (k) { settings.peekKey = k; saveSettings(); buildMenu(); }
     }));
     menuIds.push(GM_registerMenuCommand(`Timer: ${settings.timerVisible ? 'shown' : 'hidden'}  (toggle)`, () => {
-      settings.timerVisible = !settings.timerVisible; saveSettings(); buildMenu(); updateTimerBadge();
+      settings.timerVisible = !settings.timerVisible; saveSettings(); buildMenu(); ensureTimerUI();
     }));
     menuIds.push(GM_registerMenuCommand(`Reset today's timer`, () => {
-      practiceSec = 0; saveTimer(); updateTimerBadge();
+      practiceSec = 0; saveTimer(); ensureTimerUI();
     }));
   }
   function updateMenu() {
