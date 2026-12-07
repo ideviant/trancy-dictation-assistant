@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trancy Dictation Assistant
 // @namespace    trancy-dictation-assistant
-// @version      3.2
+// @version      3.3
 // @description  Reject wrong letters for the first N letters (N = hint threshold); gray hint after N; Space/Tab auto-completes the word and advances. Settings live in the Tampermonkey menu. Activates on the dictation practice page (no refresh needed).
 // @author       your-name
 // @license      MIT
@@ -60,6 +60,8 @@
   let peeking = false;
   const activeWord = () => document.querySelector('.dict-words .word.active');
   const lettersOf = w => [...w.querySelectorAll('.dict-word-text .letter')];
+  // Dictation mode only: its typing area (.dict-words) is absent in Watch & Listen / Shadowing.
+  const inDictation = () => location.pathname.indexOf('/practice') === 0 && !!document.querySelector('.dict-words');
 
   // Feed one character into the hidden capture input so Trancy processes it.
   function fillChar(ch) {
@@ -244,8 +246,7 @@
     'color:#5b6b7a;background:rgba(120,130,140,0.12);pointer-events:none;';
   document.documentElement.appendChild(timerBadge);
   function updateTimerBadge() {
-    const onPractice = location.pathname.indexOf('/practice') === 0;
-    if (!onPractice || !settings.timerVisible) { timerBadge.style.display = 'none'; return; }
+    if (!inDictation() || !settings.timerVisible) { timerBadge.style.display = 'none'; return; }
     timerBadge.style.display = 'block';
     const idle = Date.now() - lastActivity > IDLE_MS;
     timerBadge.textContent = '\u23F1 ' + Math.floor(practiceSec / 60) + ' min today' + (idle ? ' · paused' : '');
@@ -255,8 +256,7 @@
     const d = new Date().toDateString();
     if (d !== timerDay) { timerDay = d; practiceSec = 0; }
     const idle = Date.now() - lastActivity > IDLE_MS;
-    const onPractice = location.pathname.indexOf('/practice') === 0;
-    if (!idle && !document.hidden && onPractice) {
+    if (!idle && !document.hidden && inDictation()) {
       practiceSec++;
       if (++saveTick % 15 === 0) saveTimer();
     }
@@ -306,7 +306,7 @@
     }));
   }
   function updateMenu() {
-    const should = location.pathname.indexOf('/practice') === 0;
+    const should = inDictation();
     if (should && !menuOn) { buildMenu(); menuOn = true; }
     else if (!should && menuOn) { clearMenu(); menuOn = false; }
   }
