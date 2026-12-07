@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trancy Dictation Assistant
 // @namespace    trancy-dictation-assistant
-// @version      3.4
+// @version      3.4.1
 // @description  Reject wrong letters for the first N letters (N = hint threshold); gray hint after N; Space/Tab auto-completes the word and advances. Settings live in the Tampermonkey menu. Activates on the dictation practice page (no refresh needed).
 // @author       your-name
 // @license      MIT
@@ -242,14 +242,18 @@
   // Hover tooltip for the timer button
   const timerTip = document.createElement('div');
   timerTip.style.cssText =
-    'position:fixed;z-index:1000000;display:none;padding:4px 9px;border-radius:6px;' +
-    'background:#1f2328;color:#fff;font:12px/1.4 -apple-system,system-ui,sans-serif;' +
-    'pointer-events:none;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25);';
+    'position:fixed;z-index:1000000;display:none;padding:7px 14px;border-radius:16px;' +
+    'background:#ffffff;color:#1f2328;font:15px/1.4 -apple-system,system-ui,sans-serif;' +
+    'pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.14);';
   document.documentElement.appendChild(timerTip);
+  // Vertically center the clock icon like the other control buttons.
+  const tdaStyle = document.createElement('style');
+  tdaStyle.textContent = '.tda-timer-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;}';
+  document.documentElement.appendChild(tdaStyle);
   let tipAnchor = null;
   function timerText() {
     const idle = Date.now() - lastActivity > IDLE_MS;
-    return '\u23F1 ' + Math.floor(practiceSec / 60) + ' min today' + (idle ? ' · paused' : '');
+    return 'Today: ' + Math.floor(practiceSec / 60) + ' min' + (idle ? ' (paused)' : '');
   }
   function placeTip() {
     if (!tipAnchor) return;
