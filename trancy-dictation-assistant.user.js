@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trancy Dictation Assistant
 // @namespace    trancy-dictation-assistant
-// @version      3.5.2
+// @version      3.5.3
 // @description  Reject wrong letters for the first N letters (N = hint threshold); gray hint after N; Space/Tab auto-completes the word and advances. Settings live in the Tampermonkey menu. Activates on the dictation practice page (no refresh needed).
 // @author       your-name
 // @license      MIT
@@ -343,6 +343,11 @@
       host.insertBefore(btn, btn.previousElementSibling);
     }
     syncSaveIcon(btn);
+    // match the icon size of the neighboring control buttons
+    const myIcon = btn.querySelector('i');
+    const refIcon = host.querySelector('button:not(.tda-save-btn) i') ||
+                    document.querySelector('.ctrl-btn:not(.tda-save-btn) i');
+    if (myIcon && refIcon) myIcon.style.setProperty('font-size', getComputedStyle(refIcon).fontSize, 'important');
   }
 
   let saveTick = 0;
