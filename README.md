@@ -67,6 +67,10 @@ Trancy keeps the correct answer in the page's DOM (each letter is a hidden `<spa
 - It relies on Trancy's current page structure. If Trancy changes its HTML, the script may need an update.
 - This is a learning aid. Leaning on auto-complete too hard defeats the point — use it to skip spelling you already know, not the listening itself.
 
+## Author
+
+Made by [ideviant](https://github.com/ideviant).
+
 ## License
 
 MIT — see [LICENSE](./LICENSE).

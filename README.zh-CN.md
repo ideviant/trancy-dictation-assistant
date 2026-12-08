@@ -67,6 +67,10 @@ Trancy 把正确答案放在页面 DOM 里(每个字母是一个隐藏的 `<span
 - 依赖 Trancy 当前的页面结构;Trancy 改版后脚本可能需要更新。
 - 这是学习辅助工具。过度依赖自动补全就失去了练习意义——用它跳过你已掌握的拼写,而不是跳过听力本身。
 
+## 作者
+
+由 [ideviant](https://github.com/ideviant) 制作。
+
 ## 许可
 
 MIT,见 [LICENSE](./LICENSE)。
