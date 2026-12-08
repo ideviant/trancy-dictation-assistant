@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trancy Dictation Assistant
 // @namespace    trancy-dictation-assistant
-// @version      3.5.7
+// @version      3.5.8
 // @description  Reject wrong letters for the first N letters (N = hint threshold); gray hint after N; Space/Tab auto-completes the word and advances. Settings live in the Tampermonkey menu. Activates on the dictation practice page (no refresh needed).
 // @author       ideviant (https://github.com/ideviant)
 // @license      MIT
@@ -321,10 +321,7 @@
     }
   }
   function ensureSaveBtn() {
-    const wrap = document.querySelector('.controller-wrapper');
-    const host = document.querySelector('.controller-center') ||
-                 (wrap && wrap.children.length >= 3 ? wrap.children[1] : null) ||
-                 document.querySelector('.controller-left');
+    const host = document.querySelector('.controller-left');
     let btn = document.querySelector('.tda-save-btn');
     if (!inDictation() || !host) { if (btn) btn.remove(); return; }
     if (!btn) {
@@ -338,28 +335,16 @@
         if (src) src.click();
         setTimeout(() => { const b = document.querySelector('.tda-save-btn'); if (b) syncSaveIcon(b); }, 60);
       });
-      host.insertBefore(btn, host.lastElementChild); // place heart just before the ">" (next) button
-    }
-    // keep it between the lightbulb and the ">" even if re-rendered
-    if (btn.parentElement === host && btn === host.lastElementChild && btn.previousElementSibling) {
-      host.insertBefore(btn, btn.previousElementSibling);
+      host.appendChild(btn);
+    } else if (btn.parentElement !== host) {
+      host.appendChild(btn); // if Trancy re-rendered, move it back into the left group
     }
     syncSaveIcon(btn);
     // match the icon size of the neighboring control buttons
     const myIcon = btn.querySelector('i');
-    const refIcon = host.querySelector('button:not(.tda-save-btn) i') ||
+    const refIcon = host.querySelector('.ctrl-btn:not(.tda-save-btn) i') ||
                     document.querySelector('.ctrl-btn:not(.tda-save-btn) i');
     if (myIcon && refIcon) myIcon.style.setProperty('font-size', getComputedStyle(refIcon).fontSize, 'important');
-  }
-
-  // Put the hint (lightbulb) button before the play button: order becomes  <  💡 ▶ ♥  >
-  function ensureButtonOrder() {
-    if (!inDictation()) return;
-    const play = document.querySelector('.ctrl-btn.original-sound');
-    const hint = document.querySelector('.ctrl-btn.dict-hint');
-    if (play && hint && play.parentElement === hint.parentElement && play.previousElementSibling !== hint) {
-      play.parentElement.insertBefore(hint, play);
-    }
   }
 
   let saveTick = 0;
@@ -373,7 +358,6 @@
     }
     ensureTimerUI();
     ensureSaveBtn();
-    ensureButtonOrder();
     if (tipAnchor) { timerTip.textContent = timerText(); placeTip(); }
   }, 1000);
   window.addEventListener('beforeunload', saveTimer);
