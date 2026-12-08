@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trancy Dictation Assistant
 // @namespace    trancy-dictation-assistant
-// @version      3.4.3
+// @version      3.5
 // @description  Reject wrong letters for the first N letters (N = hint threshold); gray hint after N; Space/Tab auto-completes the word and advances. Settings live in the Tampermonkey menu. Activates on the dictation practice page (no refresh needed).
 // @author       your-name
 // @license      MIT
@@ -246,7 +246,7 @@
   document.documentElement.appendChild(timerTip);
   // Vertically center the clock icon like the other control buttons.
   const tdaStyle = document.createElement('style');
-  tdaStyle.textContent = '.tda-timer-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;}';
+  tdaStyle.textContent = '.tda-timer-btn,.tda-save-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;}';
   document.documentElement.appendChild(tdaStyle);
   let tipAnchor = null;
   function timerText() {
@@ -295,6 +295,47 @@
     }
   }
 
+  // ---- Save/favorite the current sentence (mirrors the right panel's heart) ----
+  function activeSaveSource() {
+    const item = document.querySelector('.item-readable.active');
+    return item ? item.querySelector('.save-sentence') : null;
+  }
+  function syncSaveIcon(btn) {
+    const i = btn.querySelector('i');
+    if (!i) return;
+    const src = activeSaveSource();
+    const si = src && src.querySelector('i');
+    if (si) {
+      i.className = si.className;                                   // mirror outline vs filled
+      btn.style.setProperty('color', getComputedStyle(si).color);  // mirror saved = red
+    } else {
+      i.className = 'ri-heart-line';
+      btn.style.removeProperty('color');
+    }
+  }
+  function ensureSaveBtn() {
+    const wrap = document.querySelector('.controller-wrapper');
+    const host = document.querySelector('.controller-center') ||
+                 (wrap && wrap.children.length >= 3 ? wrap.children[1] : null) ||
+                 document.querySelector('.controller-left');
+    let btn = document.querySelector('.tda-save-btn');
+    if (!inDictation() || !host) { if (btn) btn.remove(); return; }
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.className = 'ctrl-btn tda-save-btn';
+      btn.setAttribute('aria-label', 'save sentence');
+      btn.innerHTML = '<i class="ri-heart-line"></i>';
+      btn.addEventListener('click', ev => {
+        ev.preventDefault();
+        const src = activeSaveSource();
+        if (src) src.click();
+        setTimeout(() => { const b = document.querySelector('.tda-save-btn'); if (b) syncSaveIcon(b); }, 60);
+      });
+      host.appendChild(btn);
+    }
+    syncSaveIcon(btn);
+  }
+
   let saveTick = 0;
   setInterval(() => {
     const d = new Date().toDateString();
@@ -305,6 +346,7 @@
       if (++saveTick % 15 === 0) saveTimer();
     }
     ensureTimerUI();
+    ensureSaveBtn();
     if (tipAnchor) { timerTip.textContent = timerText(); placeTip(); }
   }, 1000);
   window.addEventListener('beforeunload', saveTimer);
