@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trancy Dictation Assistant
 // @namespace    trancy-dictation-assistant
-// @version      3.5.1
+// @version      3.5.2
 // @description  Reject wrong letters for the first N letters (N = hint threshold); gray hint after N; Space/Tab auto-completes the word and advances. Settings live in the Tampermonkey menu. Activates on the dictation practice page (no refresh needed).
 // @author       your-name
 // @license      MIT
@@ -33,6 +33,7 @@
   const CHAR_DELAY = 15;
   const GHOST_COLOR = '#9aa0a6';
   const WRONG_COLOR = '#e06666';
+  const ACCENT_COLOR = '#7c3aed'; // Trancy's purple accent (for a saved sentence)
 
   const hasGM = typeof GM_getValue === 'function';
   function loadSettings() {
@@ -306,8 +307,12 @@
     const src = activeSaveSource();
     const si = src && src.querySelector('i');
     if (si) {
-      i.className = si.className;                                   // mirror outline vs filled
-      btn.style.setProperty('color', getComputedStyle(si).color);  // mirror saved = red
+      i.className = si.className;                      // mirror outline vs filled
+      if (/fill/i.test(si.className)) {
+        btn.style.setProperty('color', ACCENT_COLOR, 'important'); // saved → purple
+      } else {
+        btn.style.removeProperty('color');
+      }
     } else {
       i.className = 'ri-heart-line';
       btn.style.removeProperty('color');
