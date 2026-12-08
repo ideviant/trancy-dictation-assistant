@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trancy Dictation Assistant
 // @namespace    trancy-dictation-assistant
-// @version      3.5.6
+// @version      3.5.7
 // @description  Reject wrong letters for the first N letters (N = hint threshold); gray hint after N; Space/Tab auto-completes the word and advances. Settings live in the Tampermonkey menu. Activates on the dictation practice page (no refresh needed).
 // @author       ideviant (https://github.com/ideviant)
 // @license      MIT
@@ -352,6 +352,16 @@
     if (myIcon && refIcon) myIcon.style.setProperty('font-size', getComputedStyle(refIcon).fontSize, 'important');
   }
 
+  // Put the hint (lightbulb) button before the play button: order becomes  <  💡 ▶ ♥  >
+  function ensureButtonOrder() {
+    if (!inDictation()) return;
+    const play = document.querySelector('.ctrl-btn.original-sound');
+    const hint = document.querySelector('.ctrl-btn.dict-hint');
+    if (play && hint && play.parentElement === hint.parentElement && play.previousElementSibling !== hint) {
+      play.parentElement.insertBefore(hint, play);
+    }
+  }
+
   let saveTick = 0;
   setInterval(() => {
     const d = new Date().toDateString();
@@ -363,6 +373,7 @@
     }
     ensureTimerUI();
     ensureSaveBtn();
+    ensureButtonOrder();
     if (tipAnchor) { timerTip.textContent = timerText(); placeTip(); }
   }, 1000);
   window.addEventListener('beforeunload', saveTimer);
